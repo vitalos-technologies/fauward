@@ -7,7 +7,7 @@
 #   prodctl.sh rollback              start the previous release again (images are kept, nothing is rebuilt)
 #   prodctl.sh status | check-env
 #   prodctl.sh logs [service...]     last 200 lines (LOG_LINES=n to change, FOLLOW=1 to follow)
-#   prodctl.sh restart [service...]
+#   prodctl.sh restart [service...]  recreate the services so they re-read env/*.env (no rebuild)
 #   prodctl.sh migrate-status
 #   prodctl.sh migrate --yes         prisma migrate deploy against the production database
 #   prodctl.sh migrate-resolve --applied <migration> --yes   baseline: mark a migration applied without running it
@@ -241,7 +241,9 @@ case $cmd in
   logs)
     cur=$(need_current)
     if [ "${FOLLOW:-0}" = 1 ]; then dc "$cur" logs --tail "${LOG_LINES:-200}" -f "$@"; else dc "$cur" logs --tail "${LOG_LINES:-200}" "$@"; fi ;;
-  restart) cur=$(need_current); dc "$cur" restart "$@" ;;
+  # `docker compose restart` keeps the old container and never re-reads env_file, so a changed secret would not
+  # load. Recreate instead: same images (no build), new containers with the current env files.
+  restart) cur=$(need_current); dc "$cur" up -d --no-deps --no-build --force-recreate "$@" ;;
   migrate-status) rel=$(tool_release); dc "$rel" run --rm --no-deps -e NPM_CONFIG_UPDATE_NOTIFIER=false backend npx prisma migrate status ;;
   migrate)
     [ "${1:-}" = --yes ] || die "this applies pending migrations to the PRODUCTION database; re-run with --yes"

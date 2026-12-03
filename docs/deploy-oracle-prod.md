@@ -7,10 +7,11 @@ Railway is gone. The backend, Python services and route optimizer run as one Doc
 - **Live release:** `fe46a1ef95b7` (master `fe46a1e`, console Phases 0–5), deployed 22 October 2026. Every migration up to `0081_legal_hold_global` is applied, and all eight backfills have run. 0037 found no TOTP secrets to encrypt.
 - **Frontends:** they call `https://api.fauward.com`. The tenant portals (app and demo) and status-dashboard were switched with `scripts/ops/vercel-switch-api.sh`, see "Vercel settings" below. fauward.com proxies `/api/v1` to it through `BACKEND_URL`.
 - **The console (admin.fauward.com) calls `api.fauward.com` directly.** It does not go through its `vercel.json` rewrite, which only previews still use. As a result, Cloudflare's `CF-Connecting-IP` is the staff member's own address, and login records and IP blocks act on it.
-- **Still to do by the owner:**
+- **Still to do by the owner** (approved 3 December 2026; exact steps in [owner-steps-2026-12-03.md](owner-steps-2026-12-03.md)):
   - `install-cron` (daily backups);
   - the Stripe webhook URL, with the `charge.dispute.*` events and its new signing secret;
   - delete the Railway project;
+  - upgrade Oracle Cloud to Pay As You Go;
   - link the first nightly `trust.audit-chain-verify` run on PR #37.
 
 ```
@@ -67,7 +68,7 @@ Docker's data root is `/data/docker` on the second disk (100 GB), so images and 
    - status-dashboard: `BACKEND_URL=https://api.fauward.com`
    - super-admin needs no variable change: its `vercel.json` rewrites go to `https://api.fauward.com` once this branch is merged. Merge the PR now (not earlier: before the tunnel is up those rewrites point at nothing), and Vercel redeploys it from `master`.
    - Or let `scripts/ops/vercel-switch-api.sh` do the tenant-portal and status-dashboard changes from the VM (see "Vercel settings").
-6. **Point the inbound webhooks at the new host.** In Stripe, open Developers, then Webhooks, and change the endpoint to `https://api.fauward.com/api/v1/payments/webhook/stripe`. Subscribe it to the `charge.dispute.*` events as well (console disputes, WP-4.6). Put its new signing secret in `backend.env` as `STRIPE_WEBHOOK_SECRET`, then run `bash scripts/prod-vm.sh restart backend`. Do the same for any PagerDuty, Persona, ComplyAdvantage or DocuSign webhook you use (`/api/internal/.../webhooks/...`).
+6. **Point the inbound webhooks at the new host.** In Stripe, open Developers, then Webhooks, and change the endpoint to `https://api.fauward.com/api/v1/payments/webhook/stripe`. Subscribe it to the `charge.dispute.*` events as well (console disputes, WP-4.6). Put its new signing secret in `backend.env` as `STRIPE_WEBHOOK_SECRET`, then run `bash scripts/prod-vm.sh restart backend` (it recreates the container so the new secret loads; a VM whose `prodctl.sh` predates 3 December 2026 needs the one-liner in [owner-steps-2026-12-03.md](owner-steps-2026-12-03.md) instead). Do the same for any PagerDuty, Persona, ComplyAdvantage or DocuSign webhook you use (`/api/internal/.../webhooks/...`).
 7. **Cutover backfills**, straight after steps 5 and 6, in this order (0059 reads the gateways 0055 creates):
    - `bash scripts/prod-vm.sh backfill 0037 --yes` encrypts console TOTP secrets. The new backend also accepts the old plaintext ones and encrypts each at its next sign-in.
    - `bash scripts/prod-vm.sh backfill 0055 --yes` moves tenant gateway keys into encrypted `TenantPaymentGateway` rows and encrypts tenant webhook secrets. The new backend reads gateways only from those rows, so tenants cannot take payments until this has run.
