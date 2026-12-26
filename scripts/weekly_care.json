@@ -1,0 +1,131 @@
+{
+  "about": "The weekly report (scripts/weekly_care.py). `project` is all it knows about this repository; an empty list switches a check off. `looked_at` is what the scans have shown and a person has looked at: `tool:rule:path` and how many; more than that number, or anything not here, is new. When one is fixed, take its line out.",
+  "project": {
+    "workflow": "ci.yml",
+    "not_tests": [],
+    "kinds": [["full", ["test", "soc2-evidence"]]],
+    "quick": {"kind": "full", "minutes": 12},
+    "code": ["apps", "packages", "services", "widget", "scripts", "deploy"],
+    "python": ["services"],
+    "unused": {"look_in": [], "callers": []},
+    "commands": {
+      "security": [
+        ["Node packages", "npm audit --audit-level=high"],
+        [
+          "Python packages of the services",
+          "f=$(mktemp) && uv pip compile -q --python-version 3.12 services/python-services/requirements.txt -o $f && uvx -q pip-audit@2.10.1 --no-deps --disable-pip -r $f"
+        ],
+        [
+          "Python packages of the route optimiser",
+          "f=$(mktemp) && uv pip compile -q --python-version 3.12 services/route-optimizer/requirements.txt -o $f && uvx -q pip-audit@2.10.1 --no-deps --disable-pip -r $f"
+        ]
+      ],
+      "dead-code": [
+        [
+          "Unused files",
+          "[ -d node_modules ] || npm ci --ignore-scripts --no-audit --no-fund >/dev/null 2>&1; npx --yes knip@5 --no-progress --no-config-hints --max-show-issues 13 --include files"
+        ],
+        [
+          "Unused packages",
+          "[ -d node_modules ] || npm ci --ignore-scripts --no-audit --no-fund >/dev/null 2>&1; npx --yes knip@5 --no-progress --no-config-hints --max-show-issues 13 --include dependencies"
+        ]
+      ]
+    },
+    "site": "https://www.fauward.com",
+    "cookies": {},
+    "main_content_seconds": 2.0,
+    "pages": [["Home", "/", 0], ["Pricing", "/pricing", 0], ["Features", "/features", 0], ["Sign up", "/signup", 0]],
+    "runbook": ".claude/skills/weekly-care/SKILL.md"
+  },
+  "rules_not_used": {
+    "semgrep:direct-response-write": "A rule for Express, where a text answer becomes a page. The backend is Fastify, which sends what it's given here as JSON. All 113 were read on 26 December 2026, and the type checker agrees."
+  },
+  "looked_at": [
+    {
+      "on": "26 Dec 2026",
+      "why": "The checkout leaves GitHub's short-lived token in the job's own folder. The uploads are the coverage and evidence folders, never that one, and the token ends with the job.",
+      "found": {"zizmor:artipacked:admin-break-glass-expiry.yml": 1, "zizmor:artipacked:ci.yml": 2}
+    },
+    {
+      "on": "26 Dec 2026",
+      "why": "These workflows don't say what their token may do, so they get the repository's default, which is to read only (seen in a run's log on 26 December).",
+      "found": {
+        "zizmor:excessive-permissions:admin-break-glass-expiry.yml": 1,
+        "zizmor:excessive-permissions:ci.yml": 3,
+        "zizmor:excessive-permissions:keep-alive.yml": 1
+      }
+    },
+    {
+      "on": "26 Dec 2026",
+      "why": "The key of a test, made up for it and used nowhere else.",
+      "found": {"semgrep:hardcoded-jwt-secret:apps/backend/src/modules/internal/console-security.test.ts": 1}
+    },
+    {
+      "on": "26 Dec 2026",
+      "why": "The line above refuses a tag that isn't 16 bytes long.",
+      "found": {"semgrep:gcm-no-tag-length:apps/backend/src/services/crypto/field-encryption.ts": 1}
+    },
+    {
+      "on": "26 Dec 2026",
+      "why": "These images aren't in production: the frontends run on Vercel (docs/deploy-oracle-prod.md).",
+      "found": {
+        "semgrep:missing-user:apps/frontend/Dockerfile": 1,
+        "semgrep:missing-user:apps/status-dashboard/Dockerfile": 1,
+        "semgrep:missing-user:apps/super-admin/Dockerfile": 1,
+        "semgrep:missing-user:apps/tenant-portal/Dockerfile": 1
+      }
+    },
+    {
+      "on": "26 Dec 2026",
+      "why": "`serializeJsonLd()` turns every `<` into its code, so the data can't close the script.",
+      "found": {"semgrep:react-dangerouslysetinnerhtml:apps/frontend/src/components/seo/StructuredData.tsx": 1}
+    },
+    {
+      "on": "26 Dec 2026",
+      "why": "React writes the query as text; no HTML is built.",
+      "found": {"semgrep:raw-html-format:apps/super-admin/src/pillars/platform/database/DatabasePage.tsx": 1}
+    },
+    {
+      "on": "26 Dec 2026",
+      "why": "The form runs inside any customer's own site, so it can't know that page's address. The message holds the number of the shipment the visitor just made, or how many.",
+      "found": {"semgrep:wildcard-postmessage-configuration:apps/widget/components/shipments/CreateShipmentForm.tsx": 1}
+    },
+    {
+      "on": "26 Dec 2026",
+      "why": "Makes the name under which a caller's requests are counted; it never becomes a page.",
+      "found": {
+        "semgrep:directly-returned-format-string:services/python-services/core/rate_limit.py": 1,
+        "semgrep:directly-returned-format-string:services/python-services/services/analytics_service.py": 1,
+        "semgrep:directly-returned-format-string:services/python-services/services/pdf_jobs.py": 1
+      }
+    },
+    {
+      "on": "26 Dec 2026",
+      "why": "The link never comes from a visitor or a customer.",
+      "found": {"semgrep:var-in-href:services/python-services/templates/email/base.html": 1}
+    },
+    {
+      "on": "26 Dec 2026",
+      "why": "The barcode is drawn by our own code (`_code128_svg` in pdf_worker.py).",
+      "found": {"semgrep:template-unescaped-with-safe:services/python-services/templates/shipping_label.html": 1}
+    },
+    {
+      "on": "26 Dec 2026",
+      "why": "Text messages, not HTML: escaping would put `&amp;` in them.",
+      "found": {
+        "semgrep:missing-autoescape-disabled:services/python-services/workers/notifications_worker.py": 1,
+        "ruff:S701:services/python-services/workers/notifications_worker.py": 1
+      }
+    },
+    {
+      "on": "26 Dec 2026",
+      "why": "Only the backend can reach this service, on the production network inside Docker, and it uses no cookies another site could borrow.",
+      "found": {"semgrep:wildcard-cors:services/route-optimizer/app/main.py": 1}
+    },
+    {
+      "on": "26 Dec 2026",
+      "why": "A script a developer runs by hand; the address is one they type.",
+      "found": {"semgrep:dynamic-urllib-use-detected:services/route-optimizer/scripts/seed_eta_training.py": 1}
+    }
+  ]
+}

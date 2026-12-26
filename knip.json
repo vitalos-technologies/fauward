@@ -1,0 +1,19 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "ignore": [".claude/**", "**/*.d.ts", "packages/design-tokens/src/*.css"],
+  "workspaces": {
+    ".": {
+      "entry": ["proxy.js", "widget/esbuild.config.js", "widget/src/embed.js", "scripts/**/*.{mjs,cjs}"],
+      "playwright": { "config": ["playwright.config.ts"], "entry": ["apps/super-admin/e2e/**/*.ts"] },
+      "ignoreDependencies": ["serve"]
+    },
+    "apps/*": {},
+    "apps/agents": { "entry": ["src/sw.ts"] },
+    "apps/backend": { "entry": ["src/scripts/**/*.{ts,mjs}", "scripts/**/*.ts"] },
+    "apps/status-dashboard": { "entry": ["api/index.js", "public/*.{js,css}"] },
+    "packages/*": {},
+    "packages/internal-audit": { "vitest": true },
+    "packages/tenant-db": { "vitest": true },
+    "packages/widget-sdk": { "entry": ["src/embed.ts"] }
+  }
+}
