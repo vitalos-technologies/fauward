@@ -53,6 +53,7 @@ import { registerImpersonationExchangeRoutes } from './modules/auth/impersonatio
 import { registerDemoExchangeRoutes } from './modules/auth/demo-exchange.routes.js';
 import { registerConsoleRoutes } from './modules/internal/register.js';
 import { vendorErrorHandler } from './services/vendors/vendor-error.js';
+import { rateLimitOptions } from './shared/rate-limit.js';
 import { auditMiddleware } from '@fauward/internal-audit';
 import { consoleAuditSafetyNet } from './middleware/console-audit-safety-net.js';
 import { legalHoldDeleteGuard } from './middleware/legal-hold-guard.js';
@@ -122,16 +123,7 @@ export async function buildApp() {
   });
   await app.register(cookie);
   await app.register(jwt, { secret: config.jwt.accessSecret });
-  await app.register(rateLimit, {
-    global: false,
-    errorResponseBuilder: (_request, context) => ({
-      statusCode: context.ban ? 403 : 429,
-      error: 'Rate limit exceeded',
-      code: 'RATE_LIMITED',
-      retryAfter: Number(context.after ?? 60),
-      upgradeUrl: 'https://fauward.com/upgrade'
-    })
-  });
+  await app.register(rateLimit, rateLimitOptions);
 
   app.decorate('authenticate', authenticate);
 

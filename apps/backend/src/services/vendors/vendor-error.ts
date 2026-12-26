@@ -59,6 +59,9 @@ export function vendorErrorHandler(error: Error, request: FastifyRequest, reply:
     request.log.warn({ vendor: error.vendor, upstreamStatus: error.upstreamStatus, err: error.message }, 'Vendor call failed');
     return reply.status(502).send(vendorErrorBody(error));
   }
+  // The rate limiter throws its answer as a plain object; the default handler would send that with status 200.
+  const status = error instanceof Error ? undefined : (error as { statusCode?: unknown } | null)?.statusCode;
+  if (typeof status === 'number') return reply.status(status).send(error);
   throw error;
 }
 
