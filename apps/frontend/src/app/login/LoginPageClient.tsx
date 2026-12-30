@@ -164,7 +164,7 @@ export default function LoginPageClient() {
         <motion.div
           className="mx-auto grid max-w-5xl gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-center"
           variants={container}
-          initial="hidden"
+          initial={false}
           animate="show"
         >
           {/* Pitch panel */}
@@ -223,7 +223,7 @@ export default function LoginPageClient() {
               {VALUE_PROP_BULLETS.slice(0, 5).map((b, i) => (
                 <motion.li
                   key={b}
-                  initial={{ opacity: 0, x: -10 }}
+                  initial={false}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.4 + i * 0.08, duration: 0.5, ease: EASE }}
                   className="flex items-start gap-2.5 text-sm text-gray-700"

@@ -232,10 +232,7 @@ export default function Navbar() {
   }, [pathname]);
 
   return (
-    <motion.header
-      initial={{ y: -16, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.5, ease: EASE }}
+    <header
       className={`sticky top-0 z-50 transition-all duration-300 ${
         scrolled
           ? "border-b border-gray-200/80 bg-white/80 shadow-sm backdrop-blur-xl"
@@ -454,6 +451,6 @@ export default function Navbar() {
           )}
         </AnimatePresence>
       </div>
-    </motion.header>
+    </header>
   );
 }

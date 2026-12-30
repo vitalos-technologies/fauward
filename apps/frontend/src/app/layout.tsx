@@ -87,7 +87,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body className="min-h-screen bg-white text-gray-900 antialiased">
         <StructuredData data={[buildOrganizationSchema(), buildWebsiteSchema()]} />
         <Navbar />
-        <main>{children}</main>
+        {/* Glows and rows that slide in reach past the edge; without the clip the page scrolls sideways */}
+        <main className="overflow-x-clip">{children}</main>
         <Footer />
         <RelayWidget greeting="Hi, how can we help?" />
         <AttributionCapture />

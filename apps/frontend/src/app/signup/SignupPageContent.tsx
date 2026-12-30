@@ -41,7 +41,7 @@ export default function SignupPageContent() {
         <motion.div
           className="mx-auto grid max-w-5xl gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-start"
           variants={container}
-          initial="hidden"
+          initial={false}
           animate="show"
         >
           {/* Signup form panel */}
@@ -124,7 +124,7 @@ export default function SignupPageContent() {
               {VALUE_PROP_BULLETS.map((bullet, i) => (
                 <motion.li
                   key={bullet}
-                  initial={{ opacity: 0, x: -10 }}
+                  initial={false}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.4 + i * 0.07, duration: 0.5, ease: EASE }}
                   className="flex items-start gap-2.5 text-base text-gray-700"

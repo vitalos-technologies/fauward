@@ -63,7 +63,7 @@ export default function FauwardGoPageContent() {
           <motion.div
             className="mx-auto max-w-3xl text-center"
             variants={headerContainer}
-            initial="hidden"
+            initial={false}
             animate="show"
           >
             <motion.div variants={headerItem} className="mb-5 inline-block">
