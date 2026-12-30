@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useRef } from 'react';
 import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import { Sparkles, ArrowRight } from 'lucide-react';
 
@@ -38,9 +38,6 @@ export default function Hero() {
   const smoothY = useSpring(mouseY, { stiffness: 120, damping: 20 });
   const spotlightX = useTransform(smoothX, (v) => `${v * 100}%`);
   const spotlightY = useTransform(smoothY, (v) => `${v * 100}%`);
-
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
 
   function handleMouseMove(e: React.MouseEvent<HTMLElement>) {
     const rect = sectionRef.current?.getBoundingClientRect();
@@ -84,8 +81,8 @@ export default function Hero() {
       <motion.div
         className="marketing-container"
         variants={container}
-        initial="hidden"
-        animate={mounted ? 'show' : 'hidden'}
+        initial={false} // the first screen shows at once: hidden until the code has loaded, it is what a visitor waits for
+        animate="show"
       >
         <div className="mx-auto max-w-3xl text-center">
           {/* Animated badge with shimmer */}

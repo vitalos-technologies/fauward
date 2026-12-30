@@ -89,7 +89,7 @@ export default function SupportPageContent() {
           <motion.div
             className="mx-auto max-w-2xl text-center"
             variants={headerContainer}
-            initial="hidden"
+            initial={false}
             animate="show"
           >
             <motion.div variants={headerItem} className="mb-4 inline-block">
@@ -146,7 +146,7 @@ export default function SupportPageContent() {
                 <MotionLink
                   key={a.href}
                   href={a.href}
-                  initial={{ opacity: 0, y: 6 }}
+                  initial={false}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.5 + i * 0.08, duration: 0.4, ease: EASE }}
                   whileHover={{ y: -2 }}

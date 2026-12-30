@@ -192,7 +192,7 @@ export default function FeaturesIndexContent() {
           <motion.div
             className="mx-auto max-w-3xl text-center"
             variants={headerContainer}
-            initial="hidden"
+            initial={false}
             animate="show"
           >
             <motion.div variants={headerItem} className="mb-4 inline-block">

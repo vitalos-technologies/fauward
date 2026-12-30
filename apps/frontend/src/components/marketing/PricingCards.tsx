@@ -51,13 +51,15 @@ export default function PricingCards({
   const [billing, setBilling] = useState<BillingPeriod>(initialBilling);
 
   const plans = useMemo(() => PRICING_PLANS, []);
+  // The pricing page starts with these cards, so there they show at once; elsewhere they come in on scroll.
+  const from = <T,>(hidden: T) => (condensed ? hidden : false);
 
   return (
     <div className="space-y-10">
       {showToggle ? (
         <motion.div
           className="flex flex-col items-center gap-3 sm:flex-row sm:justify-center"
-          initial={{ opacity: 0, y: 12 }}
+          initial={from({ opacity: 0, y: 12 })}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.5 }}
           transition={{ duration: 0.5, ease: EASE }}
@@ -88,7 +90,7 @@ export default function PricingCards({
           </div>
           <motion.span
             className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800"
-            initial={{ scale: 0.9, opacity: 0 }}
+            initial={from({ scale: 0.9, opacity: 0 })}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ delay: 0.2, type: "spring", stiffness: 300, damping: 20 }}
           >
@@ -106,7 +108,8 @@ export default function PricingCards({
             <motion.div
               key={plan.id}
               variants={cardEntrance(index)}
-              initial="hidden"
+              initial={from("hidden")}
+              animate={condensed ? undefined : "show"}
               whileInView="show"
               viewport={{ once: true, amount: 0.2 }}
               whileHover={{ y: -8 }}
@@ -228,7 +231,7 @@ export default function PricingCards({
                 {(condensed ? plan.features.slice(0, 3) : plan.features).map((feature, fi) => (
                   <motion.li
                     key={feature}
-                    initial={{ opacity: 0, x: -10 }}
+                    initial={from({ opacity: 0, x: -10 })}
                     whileInView={{ opacity: 1, x: 0 }}
                     viewport={{ once: true }}
                     transition={{ delay: 0.4 + index * 0.15 + fi * 0.04, duration: 0.4, ease: EASE }}

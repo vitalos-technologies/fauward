@@ -80,7 +80,7 @@ export default function FeatureDetailContent({ feature }: { feature: MarketingFe
           <motion.div
             className="mt-8 grid gap-10 lg:grid-cols-2 lg:items-center lg:gap-16"
             variants={headerContainer}
-            initial="hidden"
+            initial={false}
             animate="show"
           >
             <div>

@@ -23,7 +23,8 @@ export function MaskRevealHeading({
   const reducedMotion = useReducedMotion();
   const MotionTag = motion[as];
 
-  if (reducedMotion) {
+  // An h1 is on the first screen: hidden until the code has loaded, it is what a visitor waits for.
+  if (reducedMotion || as === 'h1') {
     const Tag = as;
     return <Tag className={className}>{children}</Tag>;
   }

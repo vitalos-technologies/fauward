@@ -37,7 +37,7 @@ export default function ServicesHero() {
         <motion.div
           className="mx-auto max-w-3xl text-center"
           variants={container}
-          initial="hidden"
+          initial={false}
           animate="show"
         >
           <motion.div variants={item} className="mb-4 inline-block">
