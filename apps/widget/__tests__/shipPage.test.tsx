@@ -114,7 +114,7 @@ describe("hosted shipment page", () => {
     vi.mocked(getTenantBySlugOrHistory).mockResolvedValue({ tenant: activeTenant });
     vi.mocked(signWidgetToken).mockResolvedValue("signed-token");
 
-    const element = await HostedShipmentPage({ params: { tenant: "acme" } });
+    const element = await HostedShipmentPage({ params: Promise.resolve({ tenant: "acme" }) });
     const props = elementProps(element);
     const form = findElementByType(element, formType);
 
@@ -146,7 +146,7 @@ describe("hosted shipment page", () => {
       redirectToSlug: "acme",
     });
 
-    await expect(HostedShipmentPage({ params: { tenant: "old-acme" } })).rejects.toMatchObject({
+    await expect(HostedShipmentPage({ params: Promise.resolve({ tenant: "old-acme" }) })).rejects.toMatchObject({
       digest: "NEXT_REDIRECT;replace;/ship/acme;308;",
     });
     expect(permanentRedirect).toHaveBeenCalledWith("/ship/acme");
@@ -159,7 +159,7 @@ describe("hosted shipment page", () => {
       redirectToSlug: "acme",
     });
 
-    await expect(HostedShipmentPage({ params: { tenant: "old-acme" } })).rejects.toMatchObject({
+    await expect(HostedShipmentPage({ params: Promise.resolve({ tenant: "old-acme" }) })).rejects.toMatchObject({
       digest: "NEXT_REDIRECT;replace;/acme;308;",
     });
     expect(permanentRedirect).toHaveBeenCalledWith("/acme");
@@ -168,14 +168,14 @@ describe("hosted shipment page", () => {
   it("calls notFound for missing or reserved slugs", async () => {
     vi.mocked(getTenantBySlugOrHistory).mockResolvedValue(null);
 
-    await expect(HostedShipmentPage({ params: { tenant: "admin" } })).rejects.toThrow("NEXT_NOT_FOUND");
+    await expect(HostedShipmentPage({ params: Promise.resolve({ tenant: "admin" }) })).rejects.toThrow("NEXT_NOT_FOUND");
     expect(notFound).toHaveBeenCalled();
   });
 
   it("returns indexable metadata with displayName", async () => {
     vi.mocked(getTenantBySlugOrHistory).mockResolvedValue({ tenant: activeTenant });
 
-    await expect(generateMetadata({ params: { tenant: "acme" } })).resolves.toMatchObject({
+    await expect(generateMetadata({ params: Promise.resolve({ tenant: "acme" }) })).resolves.toMatchObject({
       title: "Acme Logistics Shipping",
       robots: { index: true, follow: true },
     });

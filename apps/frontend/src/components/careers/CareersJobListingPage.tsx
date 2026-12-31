@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 
 import { fetchOpenJobs, type CareersConfig, type JobRow } from "@/lib/careers-jobs";
@@ -416,7 +417,7 @@ export default function CareersJobListingPage({ jobSlug, jobsSheetId, appsScript
           <nav className="mb-8 flex flex-wrap items-center gap-2 text-sm font-medium text-gray-500">
             <a className="transition hover:text-brand-navy" href="/careers">Careers</a>
             <span>/</span>
-            <a className="transition hover:text-brand-navy" href="/careers/open-roles">Open Roles</a>
+            <Link className="transition hover:text-brand-navy" href="/careers/open-roles">Open Roles</Link>
             {job?.title ? (
               <>
                 <span>/</span>
@@ -438,9 +439,9 @@ export default function CareersJobListingPage({ jobSlug, jobsSheetId, appsScript
           ) : job ? (
             <>
               <header className="border-b border-gray-200 pb-10">
-                <a className="mb-6 inline-flex text-sm font-semibold text-amber-700 hover:text-amber-600" href="/careers/open-roles">
+                <Link className="mb-6 inline-flex text-sm font-semibold text-amber-700 hover:text-amber-600" href="/careers/open-roles">
                   Back to open roles
-                </a>
+                </Link>
                 <h1 className="text-4xl font-extrabold tracking-tight text-gray-900 md:text-5xl">{job.title}</h1>
                 <div className="mt-5 flex flex-wrap gap-2">
                   <span className="rounded-full bg-gray-100 px-3 py-1.5 text-xs font-semibold text-gray-600">{job.department}</span>

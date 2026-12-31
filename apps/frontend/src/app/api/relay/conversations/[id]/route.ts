@@ -11,12 +11,12 @@ async function proxy(request: Request, path: string): Promise<Response> {
   return fetch(target, { method: request.method, headers, body });
 }
 
-type Ctx = { params: { id: string } };
+type Ctx = { params: Promise<{ id: string }> };
 
 export async function GET(request: Request, { params }: Ctx) {
-  return proxy(request, `/conversations/${params.id}`);
+  return proxy(request, `/conversations/${(await params).id}`);
 }
 
 export async function PATCH(request: Request, { params }: Ctx) {
-  return proxy(request, `/conversations/${params.id}`);
+  return proxy(request, `/conversations/${(await params).id}`);
 }

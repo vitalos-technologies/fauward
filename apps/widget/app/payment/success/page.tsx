@@ -4,7 +4,7 @@ import PaymentReturnConfirmation from "@/components/payments/PaymentReturnConfir
 import { createTranslator } from "@/lib/shipmentMessages";
 
 type PageProps = {
-  searchParams?: Record<string, string | string[] | undefined>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
 function first(value: string | string[] | undefined): string | null {
@@ -12,15 +12,16 @@ function first(value: string | string[] | undefined): string | null {
   return value ?? null;
 }
 
-export default function PaymentSuccessPage({ searchParams }: PageProps) {
-  const locale = first(searchParams?.locale) ?? "en-GB";
+export default async function PaymentSuccessPage({ searchParams }: PageProps) {
+  const query = await searchParams;
+  const locale = first(query.locale) ?? "en-GB";
   const t = createTranslator(locale);
-  const status = first(searchParams?.redirect_status) ?? first(searchParams?.status) ?? "processing";
-  const trackingRef = first(searchParams?.tracking_ref) ?? first(searchParams?.trackingRef);
-  const provider = first(searchParams?.provider);
-  const reference = first(searchParams?.reference) ?? first(searchParams?.trxref);
-  const amountMinor = first(searchParams?.amountMinor);
-  const currency = first(searchParams?.currency);
+  const status = first(query.redirect_status) ?? first(query.status) ?? "processing";
+  const trackingRef = first(query.tracking_ref) ?? first(query.trackingRef);
+  const provider = first(query.provider);
+  const reference = first(query.reference) ?? first(query.trxref);
+  const amountMinor = first(query.amountMinor);
+  const currency = first(query.currency);
   const normalized = status === "succeeded" || status === "confirmed" ? "confirmed" : status === "failed" ? "failed" : "processing";
 
   return (

@@ -12,9 +12,9 @@ import { signWidgetToken } from "@/lib/widgetToken";
 export const dynamic = "force-dynamic";
 
 type PageProps = {
-  params: {
+  params: Promise<{
     tenant: string;
-  };
+  }>;
 };
 
 type BrandStyle = CSSProperties &
@@ -29,7 +29,7 @@ async function resolveHostedTenant(slug: string) {
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const result = await resolveHostedTenant(params.tenant);
+  const result = await resolveHostedTenant((await params).tenant);
   const displayName = result?.tenant.displayName ?? "Ship a Package";
 
   return {
@@ -42,7 +42,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function HostedShipmentPage({ params }: PageProps) {
-  const result = await resolveHostedTenant(params.tenant);
+  const result = await resolveHostedTenant((await params).tenant);
   if (!result) notFound();
 
   if ("redirectToSlug" in result) {
@@ -50,7 +50,7 @@ export default async function HostedShipmentPage({ params }: PageProps) {
     // rewrites it to /ship/<slug> internally). Redirecting to /ship/<slug> here would
     // become ship.fauward.com/ship/<slug>, which the middleware would then try to
     // rewrite to /ship/ship/<slug> and 404. Stay on the bare-slug form for that host.
-    const onShipHost = isShipHost(headers().get("host"));
+    const onShipHost = isShipHost((await headers()).get("host"));
     permanentRedirect(onShipHost ? `/${result.redirectToSlug}` : `/ship/${result.redirectToSlug}`);
   }
 

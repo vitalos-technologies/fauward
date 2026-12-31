@@ -9,7 +9,7 @@ import { buildBreadcrumbSchema, buildMetadata } from "@/lib/seo";
 import FeatureDetailContent from "./FeatureDetailContent";
 
 type FeaturePageProps = {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 };
 
 function getFeature(slug: string) {
@@ -20,13 +20,14 @@ export function generateStaticParams() {
   return MARKETING_FEATURES.map((feature) => ({ slug: feature.slug }));
 }
 
-export function generateMetadata({ params }: FeaturePageProps): Metadata {
-  const feature = getFeature(params.slug);
+export async function generateMetadata({ params }: FeaturePageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const feature = getFeature(slug);
   if (!feature) {
     return buildMetadata({
       title: "Feature not found",
       description: "This Fauward feature page is unavailable.",
-      path: `/features/${params.slug}`,
+      path: `/features/${slug}`,
     });
   }
 
@@ -37,8 +38,9 @@ export function generateMetadata({ params }: FeaturePageProps): Metadata {
   });
 }
 
-export default function FeatureDetailPage({ params }: FeaturePageProps) {
-  const feature = getFeature(params.slug);
+export default async function FeatureDetailPage({ params }: FeaturePageProps) {
+  const { slug } = await params;
+  const feature = getFeature(slug);
 
   if (!feature) {
     notFound();

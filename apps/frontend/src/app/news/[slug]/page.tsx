@@ -15,7 +15,7 @@ import {
 } from "@/lib/seo";
 
 type NewsArticlePageProps = {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 };
 
 function formatDate(iso: string): string {
@@ -39,14 +39,15 @@ export function generateStaticParams() {
   }));
 }
 
-export function generateMetadata({ params }: NewsArticlePageProps): Metadata {
-  const article = getArticle(params.slug);
+export async function generateMetadata({ params }: NewsArticlePageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const article = getArticle(slug);
 
   if (!article) {
     return buildMetadata({
       title: "Article not found",
       description: "The requested Fauward article is unavailable.",
-      path: `/news/${params.slug}`,
+      path: `/news/${slug}`,
       noIndex: true,
     });
   }
@@ -61,8 +62,9 @@ export function generateMetadata({ params }: NewsArticlePageProps): Metadata {
   });
 }
 
-export default function NewsArticlePage({ params }: NewsArticlePageProps) {
-  const article = getArticle(params.slug);
+export default async function NewsArticlePage({ params }: NewsArticlePageProps) {
+  const { slug } = await params;
+  const article = getArticle(slug);
 
   if (!article) {
     notFound();
