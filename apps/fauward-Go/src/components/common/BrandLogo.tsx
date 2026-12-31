@@ -6,7 +6,7 @@ export const BrandLogo = ({ compact = false }: BrandLogoProps) => (
   compact ? (
     <div className="flex items-center gap-3">
       <img
-        src="/icons/brand-mark.png"
+        src={`${import.meta.env.BASE_URL}icons/brand-mark.png`}
         alt="Fauward Go icon"
         className="h-10 w-10 object-contain"
       />
@@ -18,7 +18,7 @@ export const BrandLogo = ({ compact = false }: BrandLogoProps) => (
   ) : (
     <div>
       <img
-        src="/icons/brand-lockup.png"
+        src={`${import.meta.env.BASE_URL}icons/brand-lockup.png`}
         alt="Fauward Go logo"
         className="h-auto w-[220px] max-w-full object-contain"
       />
