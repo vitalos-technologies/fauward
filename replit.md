@@ -78,7 +78,7 @@ The **backend** requires:
 
 ### Architecture
 All apps are served from a single Replit deployment behind a reverse proxy:
-- **Port 5000**: `proxy.js` — routes by `Host` header (exposed externally)
+- **Port 5000**: `host-proxy.js` — routes by `Host` header (exposed externally)
 - **Port 3001**: Backend API (internal)
 - **Port 3002**: Marketing Site / Next.js (internal)
 - **Port 3003**: Tenant Portal static files (internal)
@@ -87,7 +87,7 @@ All apps are served from a single Replit deployment behind a reverse proxy:
 ### Build & Start scripts
 - `scripts/build.sh` — builds all 4 apps for production
 - `scripts/start.sh` — starts all 4 services + reverse proxy
-- `proxy.js` — Node.js HTTP reverse proxy, routes by hostname
+- `host-proxy.js` — Node.js HTTP reverse proxy, routes by hostname
 
 ### Custom Domain Routing (fauward.com)
 | Domain | App | Internal Port |

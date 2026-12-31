@@ -27,6 +27,6 @@ ADMIN_PID=$!
 
 echo "[proxy] Starting reverse proxy → :3000"
 sleep 2
-node "$ROOT/proxy.js"
+node "$ROOT/host-proxy.js"
 
 wait $BACKEND_PID $FRONTEND_PID $PORTAL_PID $ADMIN_PID

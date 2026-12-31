@@ -3,7 +3,7 @@
   "ignore": [".claude/**", "**/*.d.ts", "packages/design-tokens/src/*.css"],
   "workspaces": {
     ".": {
-      "entry": ["proxy.js", "widget/esbuild.config.js", "widget/src/embed.js", "scripts/**/*.{mjs,cjs}"],
+      "entry": ["host-proxy.js", "widget/esbuild.config.js", "widget/src/embed.js", "scripts/**/*.{mjs,cjs}"],
       "playwright": { "config": ["playwright.config.ts"], "entry": ["apps/super-admin/e2e/**/*.ts"] },
       "ignoreDependencies": ["serve"]
     },

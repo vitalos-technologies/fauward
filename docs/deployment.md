@@ -117,7 +117,7 @@ This means auth pages and any server-side code call `/api/v1/...` as relative pa
 
 ## Domain Routing (self-hosted / production VPS)
 
-For a single-server deployment a reverse proxy (`proxy.js`) routes traffic by subdomain:
+For a single-server deployment a reverse proxy (`host-proxy.js`) routes traffic by subdomain:
 
 | Subdomain | App | Port |
 |-----------|-----|------|

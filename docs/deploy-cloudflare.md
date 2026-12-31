@@ -5,7 +5,7 @@ Vercel switched the projects off in December 2026, when the free plan ran out of
 | Address | App | Worker | State |
 | --- | --- | --- | --- |
 | `admin.fauward.com` | `apps/super-admin` | `fauward-console` | live since 31 Dec 2026, files only |
-| `app.fauward.com`, `demo.fauward.com` | `apps/tenant-portal` | – | next |
+| `app.fauward.com`, `demo.fauward.com` | `apps/tenant-portal`, with `apps/fauward-Go` under `/go` | `fauward-app` | on its test address, waits for its settings |
 | `fauward.com`, `www` | `apps/frontend` | `fauward-site` | on its test address, waits for its settings |
 | `fauward.com/ship`, `ship.fauward.com` | `apps/widget` | `fauward-widget` | on its test address, waits for its settings |
 | `status.fauward.com` | `apps/status-dashboard` | – | next |
@@ -18,13 +18,21 @@ Vercel switched the projects off in December 2026, when the free plan ran out of
 
 It has no code on Cloudflare: the files that Vite builds, and `index.html` for every other path. Cloudflare serves files without charge. `public/_headers` holds the headers Vercel added (`Strict-Transport-Security`) and the ones a console should have. On `admin.fauward.com` the browser calls `https://api.fauward.com` directly, so signing in works only there.
 
+## The customer portal
+
+Files that Vite builds, plus a few lines of code (`apps/tenant-portal/worker.ts`) for the addresses that are screens rather than files: Fauward Go under `/go`, the portal everywhere else. The browser calls `https://api.fauward.com` directly.
+
 ## The website and the booking widget
 
 Both are Next.js apps that [OpenNext](https://opennext.js.org/cloudflare) turns into a Worker: `npm run build:cloudflare` in the app, then `npx opennextjs-cloudflare populateCache local` and `npx wrangler dev` to try it here.
 
 - **One address, two Workers.** `apps/frontend/worker.ts` hands `/ship`, `/api/embed/token`, `/api/widget` and the widget's own scripts to the widget's Worker. For `next dev`, set `WIDGET_URL` (for example `http://localhost:3002`).
+- **The main address is `www.fauward.com`**, as on Vercel: `fauward.com` sends page visits there (307) and answers `/api` and `/embed.js` itself, because customers' sites call it.
+- **Next.js 16.4.6, not 15.** In 15.5 React sometimes attached to the page from the wrong place when a script arrived late, and drew the whole page again (1 load in 8 in a test with random delays; none in 84 with 16.4.6).
 - **Pages made while building** are published as files and don't change until the next publish. The careers pages ask the jobs feed on every visit.
 - **`/embed.js`** is built from `packages/widget-sdk` and published as a file.
-- **Settings.** `publish.yml` names each one: browser settings are repository variables (read while building), the others are repository secrets. One that isn't set in GitHub leaves the Worker's value as it is, and the log names it.
+- **Settings.** What the browser gets is read while building (`publish.yml`, repository variables). Secrets are stored on the Workers themselves, and a publish leaves them as they are: `npx wrangler secret put <NAME>` in the app. `publish.yml` passes none on, because a name that this repository doesn't have falls back to the organisation's shared secret of that name, which belongs to another product.
+  - `fauward-widget`: `WIDGET_TOKEN_SECRET`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `STRIPE_SECRET_KEY`, `PAYSTACK_PUBLIC_KEY`, `PAYSTACK_SECRET_KEY`, `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER`
+  - `fauward-site`: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`
 - **The phone check** keeps nothing on the server (`apps/widget/lib/phoneChallenge.ts`), because the Worker that sends a code is rarely the one that checks it.
 - **Customers' own domains for the widget** (`apps/widget/lib/vercelDomains.ts`, `edgeConfigAdmin.ts`) still use Vercel's API and don't work on Cloudflare yet. They need Cloudflare for SaaS.

@@ -4,7 +4,7 @@
  */
 // @ts-ignore: exists only once `npm run build:cloudflare` has run
 import app from "./.open-next/worker.js";
-import { belongsToWidget, withoutWww } from "./cloudflare/routing";
+import { belongsToWidget, toMainAddress } from "./cloudflare/routing";
 
 type Fetcher = { fetch(request: Request): Promise<Response> };
 type Env = { WIDGET: Fetcher };
@@ -14,7 +14,7 @@ const worker = {
   async fetch(request: Request, env: Env, ctx: Context): Promise<Response> {
     const url = new URL(request.url);
     const reply: Response =
-      withoutWww(url) ?? (belongsToWidget(url.pathname) ? await env.WIDGET.fetch(request) : await app.fetch(request, env, ctx));
+      toMainAddress(url) ?? (belongsToWidget(url.pathname) ? await env.WIDGET.fetch(request) : await app.fetch(request, env, ctx));
     const response = new Response(reply.body, reply);
     response.headers.set("strict-transport-security", "max-age=63072000");
     return response;

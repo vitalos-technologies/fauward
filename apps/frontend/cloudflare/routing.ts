@@ -13,8 +13,12 @@ export function belongsToWidget(pathname: string): boolean {
   return WIDGET_PATHS.some((path) => path.test(pathname));
 }
 
-/** www.fauward.com goes to the address without it, for good. Null for every other host. */
-export function withoutWww(url: URL): Response | null {
-  if (url.hostname !== "www.fauward.com") return null;
-  return new Response(null, { status: 308, headers: { location: `https://fauward.com${url.pathname}${url.search}` } });
+/**
+ * Pages of fauward.com are at www.fauward.com, as they were on Vercel. Scripts on customers' own sites call
+ * fauward.com itself (`/embed.js`, `/api`), and a browser doesn't follow a redirect there, so those are
+ * answered at both addresses. Null when nothing has to move.
+ */
+export function toMainAddress(url: URL): Response | null {
+  if (url.hostname !== "fauward.com" || /^\/(api\/|embed\.js$|_next\/)/.test(url.pathname)) return null;
+  return new Response(null, { status: 307, headers: { location: `https://www.fauward.com${url.pathname}${url.search}` } });
 }

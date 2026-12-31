@@ -11,7 +11,8 @@ on:
       - "apps/super-admin/**"
       - "apps/frontend/**"
       - "apps/widget/**"
-      - "scripts/cloudflare-settings.mjs"
+      - "apps/tenant-portal/**"
+      - "apps/fauward-Go/**"
       - "packages/**"
       - "package-lock.json"
       - ".github/workflows/publish.yml"
@@ -102,23 +103,6 @@ jobs:
           for app in widget frontend; do
             (cd "apps/$app" && npm run build:cloudflare && npx opennextjs-cloudflare populateCache remote)
           done
-      - name: Pass the settings on
-        env:
-          PAYSTACK_PUBLIC_KEY: ${{ vars.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY }}
-          PAYSTACK_SECRET_KEY: ${{ secrets.PAYSTACK_SECRET_KEY }}
-          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
-          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          TWILIO_ACCOUNT_SID: ${{ secrets.TWILIO_ACCOUNT_SID }}
-          TWILIO_AUTH_TOKEN: ${{ secrets.TWILIO_AUTH_TOKEN }}
-          TWILIO_FROM_NUMBER: ${{ secrets.TWILIO_FROM_NUMBER }}
-          WIDGET_TOKEN_SECRET: ${{ secrets.WIDGET_TOKEN_SECRET }}
-        run: |
-          node scripts/cloudflare-settings.mjs "$RUNNER_TEMP/widget.json" PAYSTACK_PUBLIC_KEY PAYSTACK_SECRET_KEY \
-            STRIPE_SECRET_KEY SUPABASE_ANON_KEY SUPABASE_SERVICE_ROLE_KEY SUPABASE_URL TWILIO_ACCOUNT_SID \
-            TWILIO_AUTH_TOKEN TWILIO_FROM_NUMBER WIDGET_TOKEN_SECRET
-          node scripts/cloudflare-settings.mjs "$RUNNER_TEMP/frontend.json" SUPABASE_SERVICE_ROLE_KEY SUPABASE_URL
       - name: Publish
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -129,8 +113,52 @@ jobs:
             node -e 'const r = JSON.parse(require("fs").readFileSync(0, "utf8")).result; if (r.length !== 1) throw new Error(`the key reaches ${r.length} accounts, expected one`); console.log(r[0].id)')
           export CLOUDFLARE_ACCOUNT_ID
           for app in widget frontend; do
-            (cd "apps/$app" && npx wrangler deploy --secrets-file "$RUNNER_TEMP/$app.json" --message "$GITHUB_SHA")
+            (cd "apps/$app" && npx wrangler deploy --message "$GITHUB_SHA")
           done
-      - name: Remove the settings
-        if: always()
-        run: rm -f "$RUNNER_TEMP/widget.json" "$RUNNER_TEMP/frontend.json"
+
+  # app.fauward.com: the customer portal and Fauward Go. What the browser gets is public, so its settings
+  # are repository variables.
+  portal:
+    if: github.ref == 'refs/heads/master' || github.ref == 'refs/heads/claude/next-15'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Is the key there?
+        env:
+          KEY: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: test -n "$KEY" || { echo "::error::The repository secret CLOUDFLARE_API_TOKEN is missing."; exit 1; }
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npx turbo run build --filter=@fauward/tenant-portal
+        env:
+          VITE_API_BASE_URL: https://api.fauward.com
+          VITE_PLATFORM_URL: https://www.fauward.com
+          VITE_FIREBASE_API_KEY: ${{ vars.NEXT_PUBLIC_FIREBASE_API_KEY }}
+          VITE_FIREBASE_APP_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_APP_ID }}
+          VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN }}
+          VITE_FIREBASE_MEASUREMENT_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID }}
+          VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID }}
+          VITE_FIREBASE_PROJECT_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_PROJECT_ID }}
+          VITE_FIREBASE_STORAGE_BUCKET: ${{ vars.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET }}
+          VITE_GOOGLE_MAPS_API_KEY: ${{ vars.VITE_GOOGLE_MAPS_API_KEY }}
+          VITE_SENTRY_DSN: ${{ vars.VITE_SENTRY_DSN }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+      - name: Publish
+        working-directory: apps/tenant-portal
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WRANGLER_SEND_METRICS: "false"
+        # The account's id: see the console's job.
+        run: |
+          CLOUDFLARE_ACCOUNT_ID=$(curl -fsS --max-time 30 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            https://api.cloudflare.com/client/v4/accounts |
+            node -e 'const r = JSON.parse(require("fs").readFileSync(0, "utf8")).result; if (r.length !== 1) throw new Error(`the key reaches ${r.length} accounts, expected one`); console.log(r[0].id)')
+          export CLOUDFLARE_ACCOUNT_ID
+          npx --yes wrangler@4.177.0 deploy --message "$GITHUB_SHA"
