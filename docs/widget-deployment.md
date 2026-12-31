@@ -1,5 +1,7 @@
 # Widget Deployment
 
+> The sites are moving from Vercel to Cloudflare: [deploy-cloudflare.md](deploy-cloudflare.md) says what runs where now. What this page says about Vercel describes the old hosting.
+
 The widget app is deployed as a standalone Vercel project from the existing `apps/widget` workspace app.
 
 ## Live Project Facts

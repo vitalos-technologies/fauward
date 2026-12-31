@@ -2,13 +2,16 @@ name: Publish
 
 # Publishes Fauward's websites to Cloudflare (docs/deploy-cloudflare.md): after a merge to master that touches
 # one of them, or by hand. The backend is not published here (docs/deploy-oracle-prod.md).
-# Until the move is merged, a push to its branch publishes too.
+# Until the move is merged, a push to its branches publishes too.
 on:
   workflow_dispatch:
   push:
-    branches: [master, claude/cloudflare-hosting]
+    branches: [master, claude/cloudflare-hosting, claude/next-15]
     paths:
       - "apps/super-admin/**"
+      - "apps/frontend/**"
+      - "apps/widget/**"
+      - "scripts/cloudflare-settings.mjs"
       - "packages/**"
       - "package-lock.json"
       - ".github/workflows/publish.yml"
@@ -55,3 +58,79 @@ jobs:
             node -e 'const r = JSON.parse(require("fs").readFileSync(0, "utf8")).result; if (r.length !== 1) throw new Error(`the key reaches ${r.length} accounts, expected one`); console.log(r[0].id)')
           export CLOUDFLARE_ACCOUNT_ID
           npx --yes wrangler@4.177.0 deploy --message "$GITHUB_SHA"
+
+  # fauward.com and its booking widget. The widget goes first: the website's Worker calls it.
+  website:
+    if: github.ref == 'refs/heads/master' || github.ref == 'refs/heads/claude/next-15'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - name: Is the key there?
+        env:
+          KEY: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: test -n "$KEY" || { echo "::error::The repository secret CLOUDFLARE_API_TOKEN is missing."; exit 1; }
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      # Read while building, and part of what the browser gets: none of them is secret.
+      - name: Build
+        env:
+          BACKEND_URL: https://api.fauward.com
+          NEXT_PUBLIC_MARKETING_SITE_URL: https://fauward.com
+          NEXT_PUBLIC_TENANT_APP_URL: ${{ vars.NEXT_PUBLIC_TENANT_APP_URL }}
+          NEXT_PUBLIC_TENANT_ONBOARDING_URL: ${{ vars.NEXT_PUBLIC_TENANT_ONBOARDING_URL }}
+          NEXT_PUBLIC_DOCS_URL: ${{ vars.NEXT_PUBLIC_DOCS_URL }}
+          NEXT_PUBLIC_FIREBASE_API_KEY: ${{ vars.NEXT_PUBLIC_FIREBASE_API_KEY }}
+          NEXT_PUBLIC_FIREBASE_APP_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_APP_ID }}
+          NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ vars.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN }}
+          NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID }}
+          NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID }}
+          NEXT_PUBLIC_FIREBASE_PROJECT_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_PROJECT_ID }}
+          NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: ${{ vars.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET }}
+          NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY: ${{ vars.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY }}
+          NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY }}
+        run: |
+          npm run build --workspace=packages/widget-sdk
+          for app in widget frontend; do
+            (cd "apps/$app" && npm run build:cloudflare && npx opennextjs-cloudflare populateCache remote)
+          done
+      - name: Pass the settings on
+        env:
+          PAYSTACK_PUBLIC_KEY: ${{ vars.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY }}
+          PAYSTACK_SECRET_KEY: ${{ secrets.PAYSTACK_SECRET_KEY }}
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          TWILIO_ACCOUNT_SID: ${{ secrets.TWILIO_ACCOUNT_SID }}
+          TWILIO_AUTH_TOKEN: ${{ secrets.TWILIO_AUTH_TOKEN }}
+          TWILIO_FROM_NUMBER: ${{ secrets.TWILIO_FROM_NUMBER }}
+          WIDGET_TOKEN_SECRET: ${{ secrets.WIDGET_TOKEN_SECRET }}
+        run: |
+          node scripts/cloudflare-settings.mjs "$RUNNER_TEMP/widget.json" PAYSTACK_PUBLIC_KEY PAYSTACK_SECRET_KEY \
+            STRIPE_SECRET_KEY SUPABASE_ANON_KEY SUPABASE_SERVICE_ROLE_KEY SUPABASE_URL TWILIO_ACCOUNT_SID \
+            TWILIO_AUTH_TOKEN TWILIO_FROM_NUMBER WIDGET_TOKEN_SECRET
+          node scripts/cloudflare-settings.mjs "$RUNNER_TEMP/frontend.json" SUPABASE_SERVICE_ROLE_KEY SUPABASE_URL
+      - name: Publish
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        # The account's id: see the console's job.
+        run: |
+          CLOUDFLARE_ACCOUNT_ID=$(curl -fsS --max-time 30 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            https://api.cloudflare.com/client/v4/accounts |
+            node -e 'const r = JSON.parse(require("fs").readFileSync(0, "utf8")).result; if (r.length !== 1) throw new Error(`the key reaches ${r.length} accounts, expected one`); console.log(r[0].id)')
+          export CLOUDFLARE_ACCOUNT_ID
+          for app in widget frontend; do
+            (cd "apps/$app" && npx wrangler deploy --secrets-file "$RUNNER_TEMP/$app.json" --message "$GITHUB_SHA")
+          done
+      - name: Remove the settings
+        if: always()
+        run: rm -f "$RUNNER_TEMP/widget.json" "$RUNNER_TEMP/frontend.json"

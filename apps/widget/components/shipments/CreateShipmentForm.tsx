@@ -1317,6 +1317,7 @@ function PhoneVerification({
   const [code, setCode] = useState("");
   const [sending, setSending] = useState(false);
   const [verifying, setVerifying] = useState(false);
+  const [challenge, setChallenge] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -1337,8 +1338,9 @@ function PhoneVerification({
         },
         body: JSON.stringify({ phone: phoneE164 }),
       });
-      const json = (await res.json().catch(() => ({}))) as { error?: string; devCode?: string };
+      const json = (await res.json().catch(() => ({}))) as { error?: string; challenge?: string; devCode?: string };
       if (!res.ok) throw new Error(json.error ?? "OTP send failed");
+      setChallenge(json.challenge ?? null);
       setSent(true);
       setMessage(json.devCode ? `${t("phone.sent")} Dev code: ${json.devCode}` : t("phone.sent"));
     } catch (sendError: unknown) {
@@ -1361,7 +1363,7 @@ function PhoneVerification({
           "Content-Type": "application/json",
           Authorization: `Bearer ${widgetToken}`,
         },
-        body: JSON.stringify({ phone: phoneE164, code }),
+        body: JSON.stringify({ phone: phoneE164, code, challenge }),
       });
       const json = (await res.json().catch(() => ({}))) as { verified?: boolean; error?: string };
       if (!res.ok || json.verified !== true) throw new Error(json.error ?? "OTP verification failed");

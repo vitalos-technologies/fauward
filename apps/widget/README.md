@@ -1,5 +1,7 @@
 # Fauward Widget App
 
+> The sites are moving from Vercel to Cloudflare: [deploy-cloudflare.md](../../docs/deploy-cloudflare.md) says what runs where now. What this page says about Vercel describes the old hosting.
+
 `apps/widget` is the standalone Next.js app for Fauward shipment creation surfaces: the embeddable iframe widget, hosted pages at `fauward.com/ship/<slug>`, and tenant-owned white-label hosts such as `ship.acme.com`.
 
 Production URL: https://fauward-widget.vercel.app

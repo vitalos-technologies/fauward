@@ -1,5 +1,7 @@
 # Deployment Guide
 
+> The sites are moving from Vercel to Cloudflare: [deploy-cloudflare.md](deploy-cloudflare.md) says what runs where now. What this page says about Vercel describes the old hosting.
+
 This document covers how to deploy Fauward's backend and frontend to production.
 
 ---

@@ -50,3 +50,7 @@ soc2-evidence/
 /look/
 /care/
 /.cache/
+
+# Cloudflare builds
+.open-next/
+.wrangler/

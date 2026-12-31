@@ -1,0 +1,15 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  // The booking widget (docs/deploy-cloudflare.md). The website's Worker calls it for fauward.com/ship and
+  // the widget's API; ship.fauward.com gets its own route when that address moves.
+  "name": "fauward-widget",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  // A request that computes for longer than this is stopped, so a loop can't run up a bill.
+  "limits": { "cpu_ms": 10000 },
+  "observability": { "enabled": true },
+  "workers_dev": true,
+  "preview_urls": false
+}

@@ -4,18 +4,14 @@
  *
  * Body: { phone: string }
  * Required header: Authorization: Bearer <widget-jwt>
+ * Answer: { sent: true, challenge }. The widget sends `challenge` back with the code (lib/phoneChallenge.ts).
  */
 
 import { NextRequest, NextResponse } from "next/server";
 import { verifyWidgetToken } from "@/lib/widgetToken";
-import { otpStore } from "../otp-store";
+import { newPhoneCode, signPhoneChallenge } from "@/lib/phoneChallenge";
 
 export const runtime = "nodejs";
-
-// Simple in-process OTP store — replace with Redis in production
-function generateOtp(): string {
-  return Math.floor(100000 + Math.random() * 900000).toString();
-}
 
 export async function POST(req: NextRequest) {
   const rawToken = req.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
@@ -41,15 +37,13 @@ export async function POST(req: NextRequest) {
   if (!accountSid || !authToken || !fromNumber) {
     // Dev mode: return OTP in response (never in production)
     if (process.env.NODE_ENV !== "production") {
-      const code = generateOtp();
-      otpStore.set(phone, { code, expiresAt: Date.now() + 10 * 60 * 1000 });
-      return NextResponse.json({ sent: true, devCode: code });
+      const code = newPhoneCode();
+      return NextResponse.json({ sent: true, challenge: await signPhoneChallenge(phone, code), devCode: code });
     }
     return NextResponse.json({ error: "SMS not configured" }, { status: 503 });
   }
 
-  const code = generateOtp();
-  otpStore.set(phone, { code, expiresAt: Date.now() + 10 * 60 * 1000 });
+  const code = newPhoneCode();
 
   // Send via Twilio REST API
   const credentials = Buffer.from(`${accountSid}:${authToken}`).toString("base64");
@@ -77,5 +71,5 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  return NextResponse.json({ sent: true });
+  return NextResponse.json({ sent: true, challenge: await signPhoneChallenge(phone, code) });
 }
