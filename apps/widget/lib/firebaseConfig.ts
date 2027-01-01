@@ -1,7 +1,5 @@
 import { initializeApp, getApps } from "firebase/app";
-import { getAuth } from "firebase/auth";
-import { getFirestore } from "firebase/firestore";
-import { getStorage } from "firebase/storage";
+import { getFirestore, type Firestore } from "firebase/firestore";
 import { getFirebasePublicEnv } from "./firebaseEnv";
 
 const firebaseConfig = {
@@ -13,8 +11,10 @@ const firebaseConfig = {
   appId: getFirebasePublicEnv("NEXT_PUBLIC_FIREBASE_APP_ID"),
 };
 
-const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
-
-export const auth = getAuth(app);
-export const db = getFirestore(app);
-export const storage = getStorage(app);
+/**
+ * The database, asked for when a booking is saved, which only a browser does. Opening it while the page is
+ * drawn on the server makes Firebase generate code there, and a Cloudflare Worker refuses that.
+ */
+export function bookingsDb(): Firestore {
+  return getFirestore(getApps()[0] ?? initializeApp(firebaseConfig));
+}

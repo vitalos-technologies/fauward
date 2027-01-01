@@ -7,7 +7,7 @@ import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-
 import { Moon, Sun } from "lucide-react";
 
 import BulkPaymentForm from "@/components/payments/BulkPaymentForm";
-import { db } from "@/lib/firebaseConfig";
+import { bookingsDb } from "@/lib/firebaseConfig";
 import { getAddressSchema } from "@/lib/shipmentAddress";
 import { createTranslator } from "@/lib/shipmentMessages";
 import { calculateShipmentPricing, toMinorUnits } from "@/lib/shipmentPricing";
@@ -522,7 +522,7 @@ export default function CreateShipmentForm({
     }
 
     const localTrackingRef = `LOCAL-${Date.now()}`;
-    const docRef = await addDoc(collection(db, "shipments"), {
+    const docRef = await addDoc(collection(bookingsDb(), "shipments"), {
       ...payload,
       trackingRef: localTrackingRef,
       createdAt: serverTimestamp(),
