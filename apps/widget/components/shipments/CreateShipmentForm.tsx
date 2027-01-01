@@ -1,13 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
-import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 import { loadStripe } from "@stripe/stripe-js";
 import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
 import { Moon, Sun } from "lucide-react";
 
 import BulkPaymentForm from "@/components/payments/BulkPaymentForm";
-import { db } from "@/lib/firebaseConfig";
 import { getAddressSchema } from "@/lib/shipmentAddress";
 import { createTranslator } from "@/lib/shipmentMessages";
 import { calculateShipmentPricing, toMinorUnits } from "@/lib/shipmentPricing";
@@ -522,12 +520,11 @@ export default function CreateShipmentForm({
     }
 
     const localTrackingRef = `LOCAL-${Date.now()}`;
-    const docRef = await addDoc(collection(db, "shipments"), {
-      ...payload,
-      trackingRef: localTrackingRef,
-      createdAt: serverTimestamp(),
-    });
-    return { trackingRef: localTrackingRef, shipmentId: docRef.id };
+    // Firebase is loaded here and not with the page: its server build generates code, which the Worker that draws
+    // the page refuses.
+    const { saveLocalBooking } = await import("@/lib/firebaseConfig");
+    const shipmentId = await saveLocalBooking({ ...payload, trackingRef: localTrackingRef });
+    return { trackingRef: localTrackingRef, shipmentId };
   }
 
   async function handleSingleCreated() {
@@ -1317,6 +1314,7 @@ function PhoneVerification({
   const [code, setCode] = useState("");
   const [sending, setSending] = useState(false);
   const [verifying, setVerifying] = useState(false);
+  const [challenge, setChallenge] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -1337,8 +1335,9 @@ function PhoneVerification({
         },
         body: JSON.stringify({ phone: phoneE164 }),
       });
-      const json = (await res.json().catch(() => ({}))) as { error?: string; devCode?: string };
+      const json = (await res.json().catch(() => ({}))) as { error?: string; challenge?: string; devCode?: string };
       if (!res.ok) throw new Error(json.error ?? "OTP send failed");
+      setChallenge(json.challenge ?? null);
       setSent(true);
       setMessage(json.devCode ? `${t("phone.sent")} Dev code: ${json.devCode}` : t("phone.sent"));
     } catch (sendError: unknown) {
@@ -1361,7 +1360,7 @@ function PhoneVerification({
           "Content-Type": "application/json",
           Authorization: `Bearer ${widgetToken}`,
         },
-        body: JSON.stringify({ phone: phoneE164, code }),
+        body: JSON.stringify({ phone: phoneE164, code, challenge }),
       });
       const json = (await res.json().catch(() => ({}))) as { verified?: boolean; error?: string };
       if (!res.ok || json.verified !== true) throw new Error(json.error ?? "OTP verification failed");

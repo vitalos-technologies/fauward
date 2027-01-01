@@ -10,7 +10,7 @@ Owner: Temitope Agbola · Treny Limited · Active development.
 | API | Node 24 · Fastify · TypeScript · Prisma ORM |
 | Database | PostgreSQL 15 (Supabase) + Redis 7 |
 | Auth | JWT (access + refresh) · `@fastify/jwt` · `@fastify/cookie` |
-| Frontend | Next.js 14 App Router (marketing site — fauward.com) |
+| Frontend | Next.js 16 App Router (marketing site — fauward.com) |
 | Tenant Portal | React 18 · Vite |
 | Agents App | React 18 · Vite · PWA |
 | Super Admin | React 18 · Vite |
@@ -24,7 +24,7 @@ Owner: Temitope Agbola · Treny Limited · Active development.
 ```
 apps/
 ├── backend/          Fastify API — all routes, modules, middleware
-├── frontend/         Next.js 14 — marketing site (fauward.com)
+├── frontend/         Next.js 16 — marketing site (fauward.com)
 ├── tenant-portal/    React/Vite — tenant ops portal
 ├── agents/           React/Vite PWA — field agent mobile app
 ├── fauward-Go/       Field logistics app

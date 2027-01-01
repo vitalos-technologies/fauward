@@ -5,7 +5,8 @@ import StructuredData from "@/components/seo/StructuredData";
 import { loadOpenJobs } from "@/lib/careers-jobs";
 import { buildBreadcrumbSchema, buildMetadata } from "@/lib/seo";
 
-export const revalidate = 300;
+// Asked for on every visit, so a role that opens or closes shows at once.
+export const dynamic = "force-dynamic";
 
 export function generateMetadata(): Metadata {
   return buildMetadata({

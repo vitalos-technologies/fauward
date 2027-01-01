@@ -56,7 +56,8 @@ const baseHeroStats: HeroStat[] = [
   { to: 18, label: "Countries served" },
 ];
 
-export const revalidate = 300;
+// Asked for on every visit, so a role that opens or closes shows at once.
+export const dynamic = "force-dynamic";
 
 export default async function CareersPage() {
   const openRoles = await loadOpenJobs();

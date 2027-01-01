@@ -7,7 +7,7 @@ import { DOCS_URL, SUPPORT_CATEGORIES } from "@/lib/marketing-data";
 import { buildBreadcrumbSchema, buildMetadata } from "@/lib/seo";
 
 type SupportArticlePageProps = {
-  params: { category: string; article: string };
+  params: Promise<{ category: string; article: string }>;
 };
 
 function getSupportArticle(categorySlug: string, articleSlug: string) {
@@ -87,14 +87,15 @@ export function generateStaticParams() {
   );
 }
 
-export function generateMetadata({ params }: SupportArticlePageProps): Metadata {
-  const match = getSupportArticle(params.category, params.article);
+export async function generateMetadata({ params }: SupportArticlePageProps): Promise<Metadata> {
+  const { category, article } = await params;
+  const match = getSupportArticle(category, article);
 
   if (!match) {
     return buildMetadata({
       title: "Support article not found",
       description: "The requested Fauward support article is unavailable.",
-      path: `/support/${params.category}/${params.article}`,
+      path: `/support/${category}/${article}`,
       noIndex: true,
     });
   }
@@ -107,8 +108,9 @@ export function generateMetadata({ params }: SupportArticlePageProps): Metadata 
   });
 }
 
-export default function SupportArticlePage({ params }: SupportArticlePageProps) {
-  const match = getSupportArticle(params.category, params.article);
+export default async function SupportArticlePage({ params }: SupportArticlePageProps) {
+  const { category, article } = await params;
+  const match = getSupportArticle(category, article);
 
   if (!match) {
     notFound();

@@ -8,13 +8,14 @@ export function isLocalhost(host: string) {
   return host === "localhost" || host === "127.0.0.1" || host === "[::1]";
 }
 
-export function isVercelPreviewHost(host: string) {
-  return host === "vercel.app" || host.endsWith(".vercel.app");
+/** The Worker's own address, where a version is checked before it gets a real one. */
+export function isTestHost(host: string) {
+  return host.endsWith(".workers.dev");
 }
 
 export function isPlatformHost(host: string | null | undefined) {
   const normalized = normalizeHost(host);
-  return PLATFORM_HOSTS.has(normalized) || isLocalhost(normalized) || isVercelPreviewHost(normalized);
+  return PLATFORM_HOSTS.has(normalized) || isLocalhost(normalized) || isTestHost(normalized);
 }
 
 export function isShipHost(host: string | null | undefined) {

@@ -1,31 +1,20 @@
 /**
- * GET /embed.js
- * Serves the compiled widget SDK script from packages/widget-sdk/dist/embed.js.
- * In production this file is built by `npm run build --workspace=packages/widget-sdk`.
+ * GET /embed.js: the widget's script, as `npm run build --workspace=packages/widget-sdk` makes it.
+ * It is read while the site is built and published as a file: Cloudflare has no disk to read it from later.
  */
 
-import { NextResponse } from "next/server";
-import { readFileSync } from "fs";
-import { join } from "path";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 
-export const runtime = "nodejs";
-export const revalidate = 3600; // CDN cache 1 hour
+export const dynamic = "force-static";
 
-export async function GET() {
-  try {
-    const distPath = join(process.cwd(), "../../packages/widget-sdk/dist/embed.js");
-    const js = readFileSync(distPath, "utf-8");
-    return new NextResponse(js, {
-      headers: {
-        "Content-Type": "application/javascript; charset=utf-8",
-        "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400",
-        "Access-Control-Allow-Origin": "*",
-      },
-    });
-  } catch {
-    return new NextResponse("// Fauward embed.js not built yet. Run: npm run build --workspace=packages/widget-sdk\n", {
-      status: 503,
-      headers: { "Content-Type": "application/javascript" },
-    });
-  }
+export function GET() {
+  const js = readFileSync(join(process.cwd(), "../../packages/widget-sdk/dist/embed.js"), "utf-8");
+  return new Response(js, {
+    headers: {
+      "Content-Type": "application/javascript; charset=utf-8",
+      "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400",
+      "Access-Control-Allow-Origin": "*",
+    },
+  });
 }

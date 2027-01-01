@@ -1,7 +1,5 @@
 import { initializeApp, getApps } from "firebase/app";
-import { getAuth } from "firebase/auth";
-import { getFirestore } from "firebase/firestore";
-import { getStorage } from "firebase/storage";
+import { addDoc, collection, getFirestore, serverTimestamp } from "firebase/firestore";
 import { getFirebasePublicEnv } from "./firebaseEnv";
 
 const firebaseConfig = {
@@ -13,8 +11,9 @@ const firebaseConfig = {
   appId: getFirebasePublicEnv("NEXT_PUBLIC_FIREBASE_APP_ID"),
 };
 
-const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
-
-export const auth = getAuth(app);
-export const db = getFirestore(app);
-export const storage = getStorage(app);
+/** Saves a booking made without a company's token, and returns its id. Only a browser gets here. */
+export async function saveLocalBooking(booking: Record<string, unknown>): Promise<string> {
+  const db = getFirestore(getApps()[0] ?? initializeApp(firebaseConfig));
+  const saved = await addDoc(collection(db, "shipments"), { ...booking, createdAt: serverTimestamp() });
+  return saved.id;
+}

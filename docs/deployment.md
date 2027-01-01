@@ -1,5 +1,7 @@
 # Deployment Guide
 
+> The sites are moving from Vercel to Cloudflare: [deploy-cloudflare.md](deploy-cloudflare.md) says what runs where now. What this page says about Vercel describes the old hosting.
+
 This document covers how to deploy Fauward's backend and frontend to production.
 
 ---
@@ -115,7 +117,7 @@ This means auth pages and any server-side code call `/api/v1/...` as relative pa
 
 ## Domain Routing (self-hosted / production VPS)
 
-For a single-server deployment a reverse proxy (`proxy.js`) routes traffic by subdomain:
+For a single-server deployment a reverse proxy (`host-proxy.js`) routes traffic by subdomain:
 
 | Subdomain | App | Port |
 |-----------|-----|------|

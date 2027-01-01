@@ -8,7 +8,7 @@ import { REGIONS } from "@/lib/marketing-data";
 import { buildBreadcrumbSchema, buildMetadata } from "@/lib/seo";
 
 type RegionPageProps = {
-  params: { region: string };
+  params: Promise<{ region: string }>;
 };
 
 // Per-region rich content that replaces the boilerplate
@@ -161,14 +161,15 @@ export function generateStaticParams() {
   return REGIONS.map((region) => ({ region: region.slug }));
 }
 
-export function generateMetadata({ params }: RegionPageProps): Metadata {
-  const region = getRegion(params.region);
+export async function generateMetadata({ params }: RegionPageProps): Promise<Metadata> {
+  const { region: slug } = await params;
+  const region = getRegion(slug);
 
   if (!region) {
     return buildMetadata({
       title: "Region not found",
       description: "The requested regional page is unavailable.",
-      path: `/regions/${params.region}`,
+      path: `/regions/${slug}`,
       noIndex: true,
     });
   }
@@ -182,8 +183,9 @@ export function generateMetadata({ params }: RegionPageProps): Metadata {
   });
 }
 
-export default function RegionPage({ params }: RegionPageProps) {
-  const region = getRegion(params.region);
+export default async function RegionPage({ params }: RegionPageProps) {
+  const { region: slug } = await params;
+  const region = getRegion(slug);
 
   if (!region) notFound();
 

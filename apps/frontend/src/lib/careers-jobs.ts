@@ -127,10 +127,10 @@ export async function fetchOpenJobs(config: CareersConfig, init?: RequestInit): 
   return jobs.filter(isOpen);
 }
 
-/** For server components: cached for 5 minutes; an unreachable feed renders as no open roles. */
+/** For server components: an unreachable or slow feed renders as no open roles. */
 export async function loadOpenJobs(): Promise<JobRow[]> {
   try {
-    return await fetchOpenJobs(getCareersConfig(), { next: { revalidate: 300 } });
+    return await fetchOpenJobs(getCareersConfig(), { cache: "no-store", signal: AbortSignal.timeout(5000) });
   } catch {
     return [];
   }

@@ -2,7 +2,6 @@
 const windowsProductionDistDir = process.platform === "win32" && process.env.NODE_ENV === "production"
   ? ".next-build"
   : undefined;
-const widgetProductionUrl = "https://fauward-widget.vercel.app";
 
 const nextConfig = {
   ...(windowsProductionDistDir ? { distDir: windowsProductionDistDir } : {}),
@@ -15,30 +14,19 @@ const nextConfig = {
       { source: "/business/:path*", destination: "/services/:path*", permanent: true },
     ];
   },
+  // On Cloudflare the site's Worker hands the widget's paths to the widget's Worker (worker.ts); WIDGET_URL is
+  // for running the two side by side on a developer's machine.
   async rewrites() {
-    const backendUrl = process.env.BACKEND_URL;
-    const rewrites = [
-      {
-        source: "/ship/:path*",
-        destination: `${widgetProductionUrl}/ship/:path*`,
-      },
-      {
-        source: "/api/embed/token",
-        destination: `${widgetProductionUrl}/api/embed/token`,
-      },
-      {
-        source: "/api/widget/:path*",
-        destination: `${widgetProductionUrl}/api/widget/:path*`,
-      },
-    ];
-
-    if (!backendUrl) return rewrites;
+    const widgetUrl = process.env.WIDGET_URL?.replace(/\/$/, "");
+    const backendUrl = process.env.BACKEND_URL?.replace(/\/$/, "");
     return [
-      ...rewrites,
-      {
-        source: "/api/v1/:path*",
-        destination: `${backendUrl.replace(/\/$/, "")}/api/v1/:path*`,
-      },
+      ...(widgetUrl
+        ? ["/ship/:path*", "/api/embed/token", "/api/widget/:path*"].map((source) => ({
+            source,
+            destination: `${widgetUrl}${source}`,
+          }))
+        : []),
+      ...(backendUrl ? [{ source: "/api/v1/:path*", destination: `${backendUrl}/api/v1/:path*` }] : []),
     ];
   },
 };

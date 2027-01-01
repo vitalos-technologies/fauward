@@ -1,5 +1,7 @@
 # Routing and Middleware
 
+> The sites are moving from Vercel to Cloudflare: [deploy-cloudflare.md](deploy-cloudflare.md) says what runs where now. What this page says about Vercel describes the old hosting.
+
 Widget routing is split between the canonical `ship.` subdomain, the marketing apex, and the widget project itself.
 
 ## Canonical hosted URL

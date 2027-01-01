@@ -1,4 +1,4 @@
-import { isPlatformHost, isPortalOwnedFauwardHost, isVercelPreviewHost } from "./hostRules";
+import { isPlatformHost, isPortalOwnedFauwardHost, isTestHost } from "./hostRules";
 import { normalizeHost } from "./resolveTenantByHost";
 
 export class DomainValidationError extends Error {
@@ -23,7 +23,7 @@ export function normalizeDomainInput(input: string): string {
     throw new DomainValidationError("Use a tenant-owned subdomain such as ship.example.com");
   }
 
-  if (isPlatformHost(host) || isPortalOwnedFauwardHost(host) || isVercelPreviewHost(host)) {
+  if (isPlatformHost(host) || isPortalOwnedFauwardHost(host) || isTestHost(host)) {
     throw new DomainValidationError("This host is reserved for another Fauward surface");
   }
 
