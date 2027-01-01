@@ -1,5 +1,5 @@
 import { initializeApp, getApps } from "firebase/app";
-import { getFirestore, type Firestore } from "firebase/firestore";
+import { addDoc, collection, getFirestore, serverTimestamp } from "firebase/firestore";
 import { getFirebasePublicEnv } from "./firebaseEnv";
 
 const firebaseConfig = {
@@ -11,10 +11,9 @@ const firebaseConfig = {
   appId: getFirebasePublicEnv("NEXT_PUBLIC_FIREBASE_APP_ID"),
 };
 
-/**
- * The database, asked for when a booking is saved, which only a browser does. Opening it while the page is
- * drawn on the server makes Firebase generate code there, and a Cloudflare Worker refuses that.
- */
-export function bookingsDb(): Firestore {
-  return getFirestore(getApps()[0] ?? initializeApp(firebaseConfig));
+/** Saves a booking made without a company's token, and returns its id. Only a browser gets here. */
+export async function saveLocalBooking(booking: Record<string, unknown>): Promise<string> {
+  const db = getFirestore(getApps()[0] ?? initializeApp(firebaseConfig));
+  const saved = await addDoc(collection(db, "shipments"), { ...booking, createdAt: serverTimestamp() });
+  return saved.id;
 }

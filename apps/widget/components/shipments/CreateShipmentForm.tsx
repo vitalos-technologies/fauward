@@ -1,13 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
-import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 import { loadStripe } from "@stripe/stripe-js";
 import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
 import { Moon, Sun } from "lucide-react";
 
 import BulkPaymentForm from "@/components/payments/BulkPaymentForm";
-import { bookingsDb } from "@/lib/firebaseConfig";
 import { getAddressSchema } from "@/lib/shipmentAddress";
 import { createTranslator } from "@/lib/shipmentMessages";
 import { calculateShipmentPricing, toMinorUnits } from "@/lib/shipmentPricing";
@@ -522,12 +520,11 @@ export default function CreateShipmentForm({
     }
 
     const localTrackingRef = `LOCAL-${Date.now()}`;
-    const docRef = await addDoc(collection(bookingsDb(), "shipments"), {
-      ...payload,
-      trackingRef: localTrackingRef,
-      createdAt: serverTimestamp(),
-    });
-    return { trackingRef: localTrackingRef, shipmentId: docRef.id };
+    // Firebase is loaded here and not with the page: its server build generates code, which the Worker that draws
+    // the page refuses.
+    const { saveLocalBooking } = await import("@/lib/firebaseConfig");
+    const shipmentId = await saveLocalBooking({ ...payload, trackingRef: localTrackingRef });
+    return { trackingRef: localTrackingRef, shipmentId };
   }
 
   async function handleSingleCreated() {
