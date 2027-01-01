@@ -2,11 +2,10 @@ name: Publish
 
 # Publishes Fauward's websites to Cloudflare (docs/deploy-cloudflare.md): after a merge to master that touches
 # one of them, or by hand. The backend is not published here (docs/deploy-oracle-prod.md).
-# Until the move is merged, a push to its branches publishes too.
 on:
   workflow_dispatch:
   push:
-    branches: [master, claude/cloudflare-hosting, claude/next-15]
+    branches: [master]
     paths:
       - "apps/super-admin/**"
       - "apps/frontend/**"
@@ -26,7 +25,7 @@ concurrency:
 
 jobs:
   console:
-    if: github.ref == 'refs/heads/master' || github.ref == 'refs/heads/claude/cloudflare-hosting'
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -62,7 +61,7 @@ jobs:
 
   # fauward.com and its booking widget. The widget goes first: the website's Worker calls it.
   website:
-    if: github.ref == 'refs/heads/master' || github.ref == 'refs/heads/claude/next-15'
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
@@ -110,7 +109,7 @@ jobs:
 
   # app.fauward.com: the customer portal and Fauward Go.
   portal:
-    if: github.ref == 'refs/heads/master' || github.ref == 'refs/heads/claude/next-15'
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

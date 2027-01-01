@@ -5,9 +5,9 @@ Vercel switched the projects off in December 2026, when the free plan ran out of
 | Address | App | Worker | State |
 | --- | --- | --- | --- |
 | `admin.fauward.com` | `apps/super-admin` | `fauward-console` | live since 31 Dec 2026, files only |
-| `app.fauward.com`, `demo.fauward.com` | `apps/tenant-portal`, with `apps/fauward-Go` under `/go` | `fauward-app` | on its test address, waits for its settings |
-| `fauward.com`, `www` | `apps/frontend` | `fauward-site` | on its test address, waits for its settings |
-| `fauward.com/ship`, `ship.fauward.com` | `apps/widget` | `fauward-widget` | on its test address, waits for its settings |
+| `app.fauward.com`, `demo.fauward.com` | `apps/tenant-portal`, with `apps/fauward-Go` under `/go` | `fauward-app` | live since 1 Jan 2027 |
+| `fauward.com`, `www` | `apps/frontend` | `fauward-site` | live since 1 Jan 2027 |
+| `fauward.com/ship`, `ship.fauward.com` | `apps/widget` | `fauward-widget` | live since 1 Jan 2027 |
 | `status.fauward.com` | `apps/status-dashboard` | – | next |
 
 ## Publishing
@@ -31,6 +31,7 @@ Both are Next.js apps that [OpenNext](https://opennext.js.org/cloudflare) turns 
 - **Next.js 16.4.6, not 15.** In 15.5 React sometimes attached to the page from the wrong place when a script arrived late, and drew the whole page again (1 load in 8 in a test with random delays; none in 84 with 16.4.6).
 - **Pages made while building** are published as files and don't change until the next publish. The careers pages ask the jobs feed on every visit.
 - **`/embed.js`** is built from `packages/widget-sdk` and published as a file.
+- **Firebase in the widget** is loaded only when a booking is saved (`apps/widget/lib/firebaseConfig.ts`). On the server it generates code, which a Worker refuses.
 - **Settings.** What the browser gets is read while building: `scripts/build-settings.mjs` takes it from the Worker `fauward-build-settings`, which serves nothing and keeps these public values as plain settings. To change one, edit it there (Workers, fauward-build-settings, Settings) and publish again. Secrets are stored on the Workers themselves, and a publish leaves them as they are: `npx wrangler secret put <NAME>` in the app. `publish.yml` passes none on, because a name that this repository doesn't have falls back to the organisation's shared secret of that name, which belongs to another product.
   - `fauward-widget`: `WIDGET_TOKEN_SECRET`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `STRIPE_SECRET_KEY`, `PAYSTACK_PUBLIC_KEY`, `PAYSTACK_SECRET_KEY`, `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER`
   - `fauward-site`: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`
