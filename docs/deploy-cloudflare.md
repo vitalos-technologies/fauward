@@ -4,7 +4,7 @@ Vercel switched the projects off in December 2026, when the free plan ran out of
 
 | Address | App | Worker | State |
 | --- | --- | --- | --- |
-| `admin.fauward.com` | `apps/super-admin` | `fauward-console` | live since 31 Dec 2026, files only |
+| `admin.fauward.com` | `apps/super-admin` | `fauward-console` | live since 31 Dec 2026 |
 | `app.fauward.com`, `demo.fauward.com` | `apps/tenant-portal`, with `apps/fauward-Go` under `/go` | `fauward-app` | live since 1 Jan 2027 |
 | `fauward.com`, `www` | `apps/frontend` | `fauward-site` | live since 1 Jan 2027 |
 | `fauward.com/ship`, `ship.fauward.com` | `apps/widget` | `fauward-widget` | live since 1 Jan 2027 |
@@ -16,11 +16,11 @@ Vercel switched the projects off in December 2026, when the free plan ran out of
 
 ## The console
 
-It has no code on Cloudflare: the files that Vite builds, and `index.html` for every other path. Cloudflare serves files without charge. `public/_headers` holds the headers Vercel added (`Strict-Transport-Security`) and the ones a console should have. On `admin.fauward.com` the browser calls `https://api.fauward.com` directly, so signing in works only there.
+The files that Vite builds, and `index.html` for every other path. Cloudflare serves files without charge; pages pass a few lines of code (`apps/super-admin/worker.ts`) that send http to https. `public/_headers` holds the headers Vercel added (`Strict-Transport-Security`) and the ones a console should have. On `admin.fauward.com` the browser calls `https://api.fauward.com` directly, so signing in works only there.
 
 ## The customer portal
 
-Files that Vite builds, plus a few lines of code (`apps/tenant-portal/worker.ts`) for the addresses that are screens rather than files: Fauward Go under `/go`, the portal everywhere else. The browser calls `https://api.fauward.com` directly.
+Files that Vite builds, plus a few lines of code (`apps/tenant-portal/worker.ts`) for the addresses that are screens rather than files (Fauward Go under `/go`, the portal everywhere else) and for http, which leads to https. The browser calls `https://api.fauward.com` directly.
 
 ## The website and the booking widget
 
