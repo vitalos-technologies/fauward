@@ -1,3 +1,5 @@
+// @vitest-environment node
+// A Worker is not a browser: in jsdom its requests clash with Node's own.
 import { describe, expect, it } from "vitest";
 import worker from "./worker";
 
