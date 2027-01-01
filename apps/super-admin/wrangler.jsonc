@@ -1,0 +1,12 @@
+{
+  "$schema": "https://unpkg.com/wrangler@4.177.0/config-schema.json",
+  // The console, admin.fauward.com (docs/deploy-cloudflare.md): files only, no code of its own. It calls
+  // https://api.fauward.com from the browser, and Cloudflare serves files without charge.
+  "name": "fauward-console",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "dist", "not_found_handling": "single-page-application" },
+  // Its DNS record is proxied and points nowhere (AAAA 100::), because Cloudflare answers.
+  "routes": [{ "pattern": "admin.fauward.com/*", "zone_name": "fauward.com" }],
+  "workers_dev": false,
+  "preview_urls": false
+}
