@@ -81,23 +81,15 @@ jobs:
           node-version: "24"
           cache: npm
       - run: npm ci
+      - name: The public settings
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: node scripts/build-settings.mjs >> "$GITHUB_ENV"
       # Read while building, and part of what the browser gets: none of them is secret.
       - name: Build
         env:
           BACKEND_URL: https://api.fauward.com
           NEXT_PUBLIC_MARKETING_SITE_URL: https://fauward.com
-          NEXT_PUBLIC_TENANT_APP_URL: ${{ vars.NEXT_PUBLIC_TENANT_APP_URL }}
-          NEXT_PUBLIC_TENANT_ONBOARDING_URL: ${{ vars.NEXT_PUBLIC_TENANT_ONBOARDING_URL }}
-          NEXT_PUBLIC_DOCS_URL: ${{ vars.NEXT_PUBLIC_DOCS_URL }}
-          NEXT_PUBLIC_FIREBASE_API_KEY: ${{ vars.NEXT_PUBLIC_FIREBASE_API_KEY }}
-          NEXT_PUBLIC_FIREBASE_APP_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_APP_ID }}
-          NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ vars.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN }}
-          NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID }}
-          NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID }}
-          NEXT_PUBLIC_FIREBASE_PROJECT_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_PROJECT_ID }}
-          NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: ${{ vars.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET }}
-          NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY: ${{ vars.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY }}
-          NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY }}
         run: |
           npm run build --workspace=packages/widget-sdk
           for app in widget frontend; do
@@ -116,8 +108,7 @@ jobs:
             (cd "apps/$app" && npx wrangler deploy --message "$GITHUB_SHA")
           done
 
-  # app.fauward.com: the customer portal and Fauward Go. What the browser gets is public, so its settings
-  # are repository variables.
+  # app.fauward.com: the customer portal and Fauward Go.
   portal:
     if: github.ref == 'refs/heads/master' || github.ref == 'refs/heads/claude/next-15'
     runs-on: ubuntu-latest
@@ -135,21 +126,14 @@ jobs:
           node-version: "24"
           cache: npm
       - run: npm ci
+      - name: The public settings
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: node scripts/build-settings.mjs >> "$GITHUB_ENV"
       - run: npx turbo run build --filter=@fauward/tenant-portal
         env:
           VITE_API_BASE_URL: https://api.fauward.com
           VITE_PLATFORM_URL: https://www.fauward.com
-          VITE_FIREBASE_API_KEY: ${{ vars.NEXT_PUBLIC_FIREBASE_API_KEY }}
-          VITE_FIREBASE_APP_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_APP_ID }}
-          VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN }}
-          VITE_FIREBASE_MEASUREMENT_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID }}
-          VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID }}
-          VITE_FIREBASE_PROJECT_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_PROJECT_ID }}
-          VITE_FIREBASE_STORAGE_BUCKET: ${{ vars.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET }}
-          VITE_GOOGLE_MAPS_API_KEY: ${{ vars.VITE_GOOGLE_MAPS_API_KEY }}
-          VITE_SENTRY_DSN: ${{ vars.VITE_SENTRY_DSN }}
-          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
-          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
       - name: Publish
         working-directory: apps/tenant-portal
         env:

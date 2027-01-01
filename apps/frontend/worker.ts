@@ -13,6 +13,10 @@ type Context = { waitUntil(promise: Promise<unknown>): void; passThroughOnExcept
 const worker = {
   async fetch(request: Request, env: Env, ctx: Context): Promise<Response> {
     const url = new URL(request.url);
+    if (url.protocol === "http:" && url.hostname.endsWith("fauward.com")) {
+      url.protocol = "https:";
+      return new Response(null, { status: 308, headers: { location: url.href } });
+    }
     const reply: Response =
       toMainAddress(url) ?? (belongsToWidget(url.pathname) ? await env.WIDGET.fetch(request) : await app.fetch(request, env, ctx));
     const response = new Response(reply.body, reply);
